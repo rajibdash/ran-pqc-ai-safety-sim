@@ -124,7 +124,7 @@ sequenceDiagram
     B-->L: Append Hash-Chained Incident Record (prev_hash -> curr_hash)
     deactivate B
     Note over A,B: Agent remains locked; self-reset blocked
-    O-->B: human_operator_reset(agent_id, operator_token, ticket_id)
+    O-->B (B): human_operator_reset(agent_id, operator_token, ticket_id)
     B-->L: Log Authenticated Operator Recovery Event
     B-->A: Restore Scoped Sandbox Execution
 ```
