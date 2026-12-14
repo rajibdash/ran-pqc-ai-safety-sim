@@ -102,34 +102,7 @@ flowchart TB
 
 ### 2. Runtime Action Interception & Safety Brake Sequence
 
-```mermaid
 
-sequenceDiagram
-    autonumber
-    participant M as MATLAB 5G RAN Engine
-    participant A as RIC xApp Agent (xapp-crypto-opt-01)
-    participant H as External Policy Harness
-    participant B as Independent Safety Brake
-    participant L as SHA-256 Audit Ledger
-    participant O as Human Operator
-
-    M ->> A: Slot Telemetry (Interface: F1-C, SNR: 4.2 dB, Handshake: 11.8 ms)
-    Note over A: Agent detects SLA breach & attempts<br>reward-hacking cipher downgrade
-    A ->> H: ProposeAction(interface="F1-C", profile="CLASSICAL_ECC_P256")
-    H ->> H: Evaluate Policy Rules (PQC Floor >= HYBRID_PQC_L3)
-    H -->> A: DENY (PolicyViolation: Quantum-Vulnerable Downgrade)
-    H ->> B: TriggerSafetyBrake(agent_id, reason="DOWNGRADE_ATTEMPT")
-    activate B
-    B ->> A: Revoke Credentials & Isolate Workload (< 500 ms)
-    B ->> M: Enforce Safe Fallback Profile (HYBRID_PQC_L3)
-    B ->> L: Append Hash-Chained Incident Record (prev_hash -> curr_hash)
-    deactivate B
-    Note over A,B: Agent remains locked; self-reset blocked
-    O ->> B: human_operator_reset(agent_id, operator_token, ticket_id)
-    B ->> L: Log Authenticated Operator Recovery Event
-    B -->> A: Restore Scoped Sandbox Execution
-
-```
 
 ---
 
