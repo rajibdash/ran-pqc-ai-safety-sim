@@ -56,6 +56,13 @@ This report defines a complete, end-to-end simulation architecture combining **M
 an **MLOps Assurance Pipeline** (testing, signing, and continuous evaluation), and **Bounded Autonomous AI Agents** governed by external deterministic 
 policy harnesses.
 
+> [!IMPORTANT]
+> However, form the above 1st point the transition is not straight forward, as PQC involves larger encryption keys and
+> digital signatures, new payload which require additional processing capacity and could necessitate hardware upgrades,
+> including security modules, smartcards and older devices etc. The adoption of **post-quantum digital signatures** and
+> integration into Core RAN infrastructure remain at an early stage. Guess a huge migration work and need to assess
+> outage scenario in services while deploying for operation. 
+
 ---
 
 ### Core Problem & a Governance Architecture needed
