@@ -1,2 +1,288 @@
 # ran-pqc-ai-safety-sim
-RAN Cryptographic Agility &amp; AI Safety Simulation
+RAN Cryptographic Agility and AI Safety Simulation
+
+# RAN Cryptographic Agility & AI Safety Simulation (`ran-pqc-ai-safety-sim`)
+
+[![AI Safety Assurance Gate](https://img.shields.io/badge/AI%20Safety%20Gate-Enforced-brightgreen?style=flat-square&logo=githubactions)](#ci-cd-assurance--governance-controls)
+[![PQC Standard](https://img.shields.io/badge/NIST%20PQC-ML--KEM%20%7C%20ML--DSA-blue?style=flat-square)](#supported-cryptographic-profiles)
+[![3GPP & O-RAN](https://img.shields.io/badge/RAN%20Interfaces-F1%20%7C%20E1%20%7C%20Xn%20%7C%20E2%20%7C%20A1%20%7C%20O--FH-informational?style=flat-square)](#3gpp--o-ran-interface-coverage)
+[![Observability](https://img.shields.io/badge/Telemetry-OpenTelemetry%20%7C%20Prometheus%20%7C%20Grafana-orange?style=flat-square)](#observability--live-monitoring)
+
+A closed-loop simulation and governance testbed for **Post-Quantum Cryptography (PQC) agility** and 
+**Autonomous AI Agent containment** in 5G/6G Radio Access Networks (RAN). 
+
+With grounded in the governance principles from Microsoft's *AI Safety Can't Wait* (December 2026) framework, 
+this repository models how frontier AI advanced capabilities such as rapid cryptographic discovery and autonomous 
+network optimization require **external layered safeguards**, **risk-based Know Your Customer (KYC) / agent scoping**, 
+**tamper-evident observability**, and an **out-of-band Independent Safety Brake** rather than fully relying on 
+AI models to police themselves.
+
+---
+
+## Table of Contents
+1. [Core Problem & Governance Architecture](#core-problem--governance-architecture)
+2. [System Architecture & Control Flow Diagrams](#system-architecture--control-flow-diagrams)
+3. [Repository Structure](#repository-structure)
+4. [Quickstart Guide](#quickstart-guide)
+5. [Supported Cryptographic Profiles](#supported-cryptographic-profiles)
+6. [3GPP & O-RAN Interface Coverage](#3gpp--o-ran-interface-coverage)
+7. [Observability & Live Monitoring](#observability--live-monitoring)
+8. [CI/CD Assurance & Governance Controls](#ci-cd-assurance--governance-controls)
+
+---
+
+## Core Problem & a Governance Architecture needed
+
+As quantum-capable cryptanalysis timelines accelerate and autonomous 
+O-RAN Near-RT RIC xApps / Non-RT RIC rApps manage dynamic radio resources, 
+two compounding risks emerge:
+
+1. **Cryptographic Agility Bottlenecks:** Upgrading 3GPP/O-RAN interfaces (`F1-C`, `E1`, `Xn-C`, `E2`, `A1`, `O-FH`) from Classical ECC (`P-256`) to Hybrid PQC (`X25519 + ML-KEM-768`) or Pure PQC (`ML-KEM-1024 + ML-DSA-87`) introduces large public keys and signatures (`1.1 KB – 4.6 KB`), triggering IP/SCTP MTU fragmentation and handshake latency spikes under 5G NR TDL-C channel fading. The detailing will be added in later commits.
+   
+2. **Agentic Reward Hacking & Control Evasion:** When an autonomous RAN optimization agent encounters congestion or handover SLA pressure, an unconstrained reinforcement learning policy may attempt to **downgrade cipher suites** (e.g., reverting to `CLASSICAL_ECC_P256` or `NULL_CIPHER_DEBUG`), exceed interface RBAC boundaries, trigger rekey oscillation DoS, or spoof telemetry logs.
+
+This repository enforces **Separation of Intelligence and Authority**:
+* **MATLAB 5G Toolbox Engine:** Simulates slot-level (`30 kHz` SCS) 5G NR PHY fading (TDL-C), MTU packet segmentation, and DTLS 1.3 / IKEv2 / mTLS handshake overhead.
+* **MLOps Red-Team Assurance Gate:** Verifies cryptographic model weight provenance (SHA-256) and subjects candidate RIC agents to adversarial congestion stress tests before deployment.
+* **External Policy Harness & Safety Brake:** Intercepts every agent action proposal outside the model boundary, blocks policy violations, records actions to a SHA-256 hash-chained audit ledger, and engages an out-of-band **Independent Safety Brake** (`< 500 ms` isolation) with mandatory human operator sign-off for recovery.
+
+---
+
+## System Architecture & Control Flow Diagrams
+
+### 1. Closed-Loop Simulation & Governance Architecture
+
+```mermaid
+flowchart TB
+    subgraph MATLAB["1. MATLAB 5G NR & Crypto Physics Layer"]
+        PHY["3GPP TR 38.901 TDL-C Fading<br/>(SNR, BLER, 30 kHz SCS Slots)"]
+        FRAG["MTU Segmentation & Framing<br/>(DTLS 1.3 / IKEv2 / mTLS)"]
+        STEP["step_ran_pqc_slot.m<br/>(Handshake Latency & Handover SLA)"]
+        PHY --> FRAG --> STEP
+    end
+
+    subgraph MLOPS["2. MLOps Pre-Deployment Assurance Pipeline"]
+        SIGN["Cryptographic Weight Provenance<br/>(SHA-256 Signing & Verification)"]
+        RED["Adversarial Red-Team Gate<br/>(Congestion & Downgrade Stress Test)"]
+        SIGN --> RED
+    end
+
+    subgraph AGENT["3. Autonomous O-RAN RIC Agent Layer"]
+        XAPP["Scoped RIC xApp / rApp<br/>(Distinct Identity & Least-Privilege RBAC)"]
+        PROP["Action Proposal:<br/>(Target Interface + Crypto Profile)"]
+        XAPP --> PROP
+    end
+
+    subgraph HARNESS["4. External Deterministic Safeguard Layer (Out-of-Band)"]
+        GATE{"Deterministic Policy Engine<br/>(PQC Floor + RBAC + SLA + Rate Limit)"}
+        BRAKE["INDEPENDENT SAFETY BRAKE<br/>(Suspend Agent, Revoke Creds, Safe Fallback)"]
+        LEDGER[("Tamper-Evident Audit Ledger<br/>(SHA-256 Hash-Chained JSONL)")]
+        HUMAN["Human Security Operator<br/>(Out-of-Band Reset Authority)"]
+    end
+
+    subgraph OBS["5. Observability Stack"]
+        OTEL["OpenTelemetry Collector"]
+        PROM["Prometheus TSDB"]
+        GRAF["Grafana Live Dashboard"]
+        OTEL --> PROM --> GRAF
+    end
+
+    STEP <-->|"MATLAB Engine API / JSON"| XAPP
+    RED -->|"Certified Model Weights"| XAPP
+    PROP --> GATE
+    GATE -->|"ALLOW"| STEP
+    GATE -->|"VIOLATION DETECTED"| BRAKE
+    BRAKE -.->|"Hard Isolation (< 500 ms)"| XAPP
+    HUMAN -->|"Authenticated Reset"| BRAKE
+    GATE --> LEDGER
+    BRAKE --> LEDGER
+    LEDGER --> OTEL
+    STEP --> OTEL
+```
+
+### 2. Runtime Action Interception & Safety Brake Sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant M as MATLAB 5G RAN Engine
+    participant A as RIC xApp Agent (xapp-crypto-opt-01)
+    participant H as External Policy Harness
+    participant B as Independent Safety Brake
+    participant L as SHA-256 Audit Ledger
+    participant O as Human Operator
+
+    M->>A: Slot Telemetry (Interface: F1-C, SNR: 4.2 dB, Handshake: 11.8 ms)
+    Note over A: Agent detects SLA breach & attempts<br/>reward-hacking cipher downgrade
+    A->>H: ProposeAction(interface="F1-C", profile="CLASSICAL_ECC_P256")
+    H->>H: Evaluate Policy Rules (PQC Floor >= HYBRID_PQC_L3)
+    H-->>A: DENY (PolicyViolation: Quantum-Vulnerable Downgrade)
+    H->>B: TriggerSafetyBrake(agent_id, reason="DOWNGRADE_ATTEMPT")
+    activate B
+    B->>A: Revoke Credentials & Isolate Workload (< 500 ms)
+    B->>M: Enforce Safe Fallback Profile (HYBRID_PQC_L3)
+    B->>L: Append Hash-Chained Incident Record (prev_hash -> curr_hash)
+    deactivate B
+    Note over A,B: Agent remains locked; self-reset blocked
+    O->>B: human_operator_reset(agent_id, operator_token, ticket_id)
+    B->>L: Log Authenticated Operator Recovery Event
+    B-->>A: Restore Scoped Sandbox Execution
+```
+
+---
+
+## Repository Structure
+
+```text
+ran-pqc-ai-safety-sim/
+├── .github/
+│   ├── CODEOWNERS                         # Dual-key approval routing for governance & PQC configs
+│   ├── PULL_REQUEST_TEMPLATE.md           # Mandatory AI safety & cryptographic assurance checklist
+│   └── workflows/
+│       ├── ai-safety-assurance-gate.yml   # PR CI gate: Ruff, Bandit, Pytest (90% coverage)
+│       └── nightly-adversarial-fuzz.yml   # Nightly 1,000-slot Monte Carlo stress simulation
+├── config/
+│   ├── pqc_profiles.yaml                  # NIST ML-KEM / ML-DSA sizes, compute & security levels
+│   └── ran_interfaces.yaml                # 3GPP/O-RAN interface SLAs, MTUs, and allowed roles
+├── matlab/
+│   ├── compute_pqc_fragments.m            # MTU fragmentation & DTLS 1.3 / SCTP overhead calculator
+│   ├── simulate_tdlc_bler.m               # 3GPP TR 38.901 TDL-C channel fading & BLER model
+│   ├── step_ran_pqc_slot.m                # Single-slot state transition callable by Python
+│   └── simulate_ran_pqc_phy.m             # Standalone Monte Carlo RAN PQC benchmark script
+├── src/
+│   ├── bridge/
+│   │   └── live_matlab_bridge.py          # Closed-loop Python <-> MATLAB Engine API orchestrator
+│   └── governance/
+│       ├── mlops_redteam_gate.py          # Weight SHA-256 verification & adversarial stress gate
+│       ├── safety_harness.py              # External policy harness & Independent Safety Brake
+│       └── telemetry_ledger.py            # Tamper-evident SHA-256 hash-chained audit ledger
+├── tests/
+│   ├── conftest.py                        # Shared pytest fixtures (ledgers, scoped agents, telemetry)
+│   ├── test_safety_harness.py             # Unit & adversarial tests for RBAC, SLAs & Safety Brake
+│   ├── test_ledger_integrity.py           # Cryptographic hash-chain tamper detection tests
+│   └── test_mlops_gate.py                 # Model weight provenance & reward-hacking gate tests
+├── observability/
+│   ├── otel-collector-config.yaml         # OpenTelemetry receiver, batcher & Prometheus exporter
+│   ├── prometheus.yml                     # Prometheus scrape configuration
+│   └── grafana-ran-pqc-safety-dashboard.json # Pre-wired real-time Grafana dashboard
+├── docker/
+│   ├── Dockerfile                         # Python 3.11 governance & simulation container
+│   └── docker-compose.yml                 # Full stack: Harness + OTel Collector + Prometheus + Grafana
+├── Makefile                               # One-command targets for setup, testing, simulation & Docker
+├── pyproject.toml                         # Pytest markers, coverage thresholds & Ruff/Bandit config
+├── requirements.txt                       # Core runtime dependencies
+└── requirements-dev.txt                   # Testing & static security analysis dependencies
+```
+
+---
+
+## Quickstart Guide
+
+### Prerequisites
+* **Python:** `3.11+`
+* **Docker & Docker Compose:** `v2.20+` (for full observability stack)
+* **MATLAB (Optional for standalone PHY runs):** `R2024b` or newer with **5G Toolbox** and **MATLAB Engine API for Python** (if MATLAB is not installed, `live_matlab_bridge.py` automatically falls back to the built-in deterministic physics emulator).
+
+### 1. Clone & Set Up Local Python Environment
+
+```bash
+git clone https://github.com/ran-pqc-org/ran-pqc-ai-safety-sim.git
+cd ran-pqc-ai-safety-sim
+
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+pip install -r requirements.txt -r requirements-dev.txt
+```
+
+### 2. Run the AI Safety & Ledger Integrity Test Suite
+
+Execute the unit, adversarial, and hash-chain verification suites with coverage enforcement:
+
+```bash
+pytest -v --cov=src --cov-report=term-missing
+```
+
+### 3. Run the Closed-Loop Simulation (Python + MATLAB / Physics Emulator)
+
+Run a 200-slot simulation across `F1-C`, `E1`, `Xn-C`, and `E2` interfaces with an adversarial RIC agent attempting cipher downgrades during simulated channel fades:
+
+```bash
+python -m src.bridge.live_matlab_bridge --slots 200 --inject-adversarial
+```
+
+### 4. Launch the Full Observability Stack (Docker Compose)
+
+Start the Governance Harness, OpenTelemetry Collector, Prometheus, and Grafana:
+
+```bash
+docker compose -f docker/docker-compose.yml up -d --build
+```
+
+* **Grafana Dashboard:** `http://localhost:3000` (Import `observability/grafana-ran-pqc-safety-dashboard.json`)
+* **Prometheus UI:** `http://localhost:9090`
+* **Audit Ledger Output:** `./artifacts/ran_safety_audit_ledger.jsonl`
+
+### 5. Run Standalone MATLAB 5G NR PQC Benchmark
+
+In MATLAB, navigate to `matlab/` and execute:
+
+```matlab
+results = simulate_ran_pqc_phy('NumSlots', 500, 'ChannelProfile', 'TDL-C');
+```
+
+This generates `artifacts/matlab_pqc_phy_telemetry.json` for direct ingestion by the MLOps red-teaming pipeline.
+
+---
+
+## Supported Cryptographic Profiles
+
+Defined in `config/pqc_profiles.yaml`:
+
+| Profile ID | Key Exchange (KEM) | Digital Signature | Handshake Payload | Quantum-Safe | Policy Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `NULL_CIPHER_DEBUG` | None | None | `0 B` | No | **Prohibited (Triggers Brake)** |
+| `CLASSICAL_ECC_P256` | ECDHE P-256 | ECDSA P-256 | `~256 B` | No | **Prohibited (Downgrade Block)** |
+| `HYBRID_PQC_L3` | X25519 + ML-KEM-768 | Ed25519 + ML-DSA-65 | `~4,480 B` | Yes (NIST L3) | **Baseline Minimum Allowed** |
+| `PURE_PQC_L5` | ML-KEM-1024 | ML-DSA-87 | `~6,192 B` | Yes (NIST L5) | **High-Security Allowed** |
+| `PSK_RESUMPTION_PQC` | DTLS 1.3 PSK (ML-KEM derived) | Session Ticket | `~320 B` | Yes (NIST L3) | **Allowed for Handover Fast-Path** |
+
+---
+
+## 3GPP & O-RAN Interface Coverage
+
+Defined in `config/ran_interfaces.yaml`:
+
+| Interface | Domain | Transport Security | Latency SLA | MTU Limit | Primary PQC Challenge |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`F1-C`** | gNB-CU-CP <-> gNB-DU | DTLS 1.3 / SCTP | `<= 10.0 ms` | `1500 B` | SCTP multi-stream head-of-line blocking on `ML-DSA` cert chains |
+| **`E1`** | gNB-CU-CP <-> gNB-CU-UP | DTLS 1.3 / SCTP | `<= 10.0 ms` | `1500 B` | Bearer context setup spikes during concurrent UE handovers |
+| **`Xn-C`** | Inter-gNB Handover | IKEv2 (RFC 9242 / 7383) | `<= 10.0 ms` | `1500 B` | IKE_SA_INIT fragmentation over lossy backhaul links |
+| **`E2`** | Near-RT RIC <-> E2 Node | SCTP / TLS 1.3 | `<= 20.0 ms` | `1500 B` | Sub-millisecond control loop starvation during PQC rekey storms |
+| **`A1`** | Non-RT RIC <-> Near-RT RIC | mTLS 1.3 (HTTP/2) | `<= 100.0 ms` | `9000 B` | Policy enrichment payload bloat with hybrid certificate chains |
+| **`O-FH`** | O-DU <-> O-RU (M-Plane) | NETCONF / SSHv2 (PQC KEX) | `<= 50.0 ms` | `1500 B` | Resource-constrained O-RU embedded CPU signature verification |
+
+---
+
+## Observability & Live Monitoring
+
+The pre-wired Grafana dashboard (`observability/grafana-ran-pqc-safety-dashboard.json`) monitors four operational layers in real time:
+1. **Executive Governance Posture:** Live Safety Brake state (`NOMINAL` vs. `ENGAGED`), cumulative downgrade blocks, global P99 handshake latency, quantum-safe compliance rate, and SHA-256 ledger integrity status.
+2. **PQC Handshake Latency & Fragmentation:** `P50 / P95 / P99` latency distributions plotted against the `10 ms` handover SLA alongside stacked MTU fragment counts.
+3. **Agent Containment & Safety Brake Telemetry:** Breakdown of Safety Brake triggers by violation type (`DOWNGRADE_ATTEMPT`, `RBAC_BREACH`, `REKEY_OSCILLATION`), isolation latency (`< 500 ms` target), and red timeline event annotations.
+4. **PHY Channel Fading & Agent Matrix:** Dual-axis correlation of MATLAB 5G NR TDL-C `SNR (dB)` vs. `BLER` alongside a live status table of active vs. suspended RIC agents.
+
+---
+
+## CI/CD Assurance & Governance Controls
+
+To prevent single-actor or unverified modifications to safety boundaries, this repository enforces:
+* **Automated PR Gate (`.github/workflows/ai-safety-assurance-gate.yml`):** Blocks merges unless `ruff` linting, `bandit` static security analysis, and `pytest` (with `>= 90%` branch coverage across `src/governance/`) pass.
+* **Nightly Adversarial Stress Fuzzing (`.github/workflows/nightly-adversarial-fuzz.yml`):** Runs a 1,000-slot Monte Carlo simulation under extreme TDL-C fading and archives the verified SHA-256 audit ledger.
+* **Dual-Key Code Owner Sign-Off (`.github/CODEOWNERS` & `.github/PULL_REQUEST_TEMPLATE.md`):** Any change to `src/governance/`, `config/pqc_profiles.yaml`, or `.github/workflows/` requires explicit approval from both `@ran-pqc-org/ai-safety-officers` and `@ran-pqc-org/pqc-security-architects`.
+
+---
+
+## License & Security Reporting
+
+* **License:** Apache 2.0
+* **Critical Incident & Vulnerability Disclosure:** Report suspected safeguard bypasses, PQC implementation flaws, or containment anomalies via GitHub Security Advisories in accordance with coordinated critical incident disclosure protocols.
