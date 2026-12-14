@@ -1,7 +1,10 @@
-# ran-pqc-ai-safety-sim
-RAN Cryptographic Agility and AI Safety Simulation
+<h1 align="center">RAN Cryptographic Agility and AI Safety Simulation work</h1>
 
-# RAN Cryptographic Agility & AI Safety Simulation (`ran-pqc-ai-safety-sim`)
+<p align="center">
+  <b>Build verifiable ran-pqc-ai-safety-sim.</b>
+</p>
+
+### RAN Cryptographic Agility & AI Safety Simulation (`ran-pqc-ai-safety-sim`)
 
 [![AI Safety Assurance Gate](https://img.shields.io/badge/AI%20Safety%20Gate-Enforced-brightgreen?style=flat-square&logo=githubactions)](#ci-cd-assurance--governance-controls)
 [![PQC Standard](https://img.shields.io/badge/NIST%20PQC-ML--KEM%20%7C%20ML--DSA-blue?style=flat-square)](#supported-cryptographic-profiles)
@@ -19,7 +22,7 @@ AI models to police themselves.
 
 ---
 
-## Table of Contents
+### Table of Contents
 1. [Summary: AI Safety, PQC Acceleration, and RAN Governance](#AI-safety-PQC-RAN-Governance)
 2. [Core Problem & Governance Architecture](#core-problem--governance-architecture)
 3. [System Architecture & Control Flow Diagrams](#system-architecture--control-flow-diagrams)
@@ -32,7 +35,7 @@ AI models to police themselves.
 
 ---
 
-## Summary: AI Safety, PQC Acceleration, and RAN Governance
+### Summary: AI Safety, PQC Acceleration, and RAN Governance
 
 Recent frontier AI model developments highlighted in Microsoft's December 2026 report (*AI Safety Can't Wait*) demonstrate 
 two converging imperatives for time critical telecommunications infrastructure:
@@ -55,7 +58,7 @@ policy harnesses.
 
 ---
 
-## Core Problem & a Governance Architecture needed
+### Core Problem & a Governance Architecture needed
 
 As quantum-capable cryptanalysis timelines accelerate and autonomous 
 O-RAN Near-RT RIC xApps / Non-RT RIC rApps manage dynamic radio resources, 
@@ -76,7 +79,7 @@ This repository enforces **Separation of Intelligence and Authority**:
 
 ---
 
-## System Architecture & Control Flow Diagrams
+### System Architecture & Control Flow Diagrams
 
 ### 1. Closed-Loop Simulation & Governance Architecture
 
@@ -159,7 +162,7 @@ sequenceDiagram
 
 ---
 
-## Repository Structure
+### Initial Draft Repository Structure layout
 
 ```text
 ran-pqc-ai-safety-sim/
@@ -204,7 +207,7 @@ ran-pqc-ai-safety-sim/
 
 ---
 
-## Quickstart Guide
+### Quickstart Guide
 
 ### Prerequisites
 * **Python:** `3.11+`
@@ -262,7 +265,7 @@ This generates `artifacts/matlab_pqc_phy_telemetry.json` for direct ingestion by
 
 ---
 
-## Supported Cryptographic Profiles
+### Supported Cryptographic Profiles
 
 Defined in `config/pqc_profiles.yaml`:
 
@@ -276,7 +279,7 @@ Defined in `config/pqc_profiles.yaml`:
 
 ---
 
-## 3GPP & O-RAN Interface Coverage
+### 3GPP & O-RAN Interface Coverage
 
 Defined in `config/ran_interfaces.yaml`:
 
@@ -291,7 +294,7 @@ Defined in `config/ran_interfaces.yaml`:
 
 ---
 
-## Observability & Live Monitoring
+### Observability & Live Monitoring
 
 The pre-wired Grafana dashboard (`observability/grafana-ran-pqc-safety-dashboard.json`) monitors four operational layers in real time:
 1. **Executive Governance Posture:** Live Safety Brake state (`NOMINAL` vs. `ENGAGED`), cumulative downgrade blocks, global P99 handshake latency, quantum-safe compliance rate, and SHA-256 ledger integrity status.
@@ -301,7 +304,7 @@ The pre-wired Grafana dashboard (`observability/grafana-ran-pqc-safety-dashboard
 
 ---
 
-## CI/CD Assurance & Governance Controls
+### CI/CD Assurance & Governance Controls
 
 To prevent single-actor or unverified modifications to safety boundaries, this repository enforces:
 * **Automated PR Gate (`.github/workflows/ai-safety-assurance-gate.yml`):** Blocks merges unless `ruff` linting, `bandit` static security analysis, and `pytest` (with `>= 90%` branch coverage across `src/governance/`) pass.
@@ -310,7 +313,13 @@ To prevent single-actor or unverified modifications to safety boundaries, this r
 
 ---
 
-## License & Security Reporting
+### License & Security Reporting
 
-* **License:** Apache 2.0
+* **License:** Apache 2.0, MIT
 * **Critical Incident & Vulnerability Disclosure:** Report suspected safeguard bypasses, PQC implementation flaws, or containment anomalies via GitHub Security Advisories in accordance with coordinated critical incident disclosure protocols.
+
+### Disclaimer
+The content of md file needs to be improved continously until achieved fully maturity. It is not claimed for any direct following of security specifications or standards. 
+
+---
+
