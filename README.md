@@ -49,7 +49,7 @@ two converging imperatives for time critical telecommunications infrastructure:
    rotating keys and switching cipher suites—**model intelligence must be strictly separated from infrastructure authority** via layered safeguards,
    verifiable telemetry, and an independent **Safety Brake**.
 
-This report defines a complete, end-to-end simulation architecture combining **MATLAB** (RAN physics, 3GPP protocol timing, and PQC overhead modeling), 
+This report defines a complete, end-to-end simulation architecture combining **MATLAB** (RAN physical/L1, 3GPP protocol timing, and PQC overhead modeling), 
 an **MLOps Assurance Pipeline** (testing, signing, and continuous evaluation), and **Bounded Autonomous AI Agents** governed by external deterministic 
 policy harnesses.
 
