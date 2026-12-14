@@ -60,8 +60,9 @@ policy harnesses.
 > However, form the above 1st point the transition is not straight forward, as PQC involves larger encryption keys and
 > digital signatures, new payload which require additional processing capacity and could necessitate hardware upgrades,
 > including security modules, smartcards and older devices etc. The adoption of **post-quantum digital signatures** and
-> integration into Core RAN infrastructure remain at an early stage. Guess a huge migration work and need to assess
-> outage scenario in services while deploying for operation. 
+> integration into Core RAN infrastructure remain at an early stage. Guessingas a huge migration work and need to assess
+> outage scenario in different RAN services while deploying for operation. Need to think about if latency spike increase
+> in time critical services due to new security module processing.
 
 ---
 
