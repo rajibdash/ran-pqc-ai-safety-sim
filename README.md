@@ -20,14 +20,38 @@ AI models to police themselves.
 ---
 
 ## Table of Contents
-1. [Core Problem & Governance Architecture](#core-problem--governance-architecture)
-2. [System Architecture & Control Flow Diagrams](#system-architecture--control-flow-diagrams)
-3. [Repository Structure](#repository-structure)
-4. [Quickstart Guide](#quickstart-guide)
-5. [Supported Cryptographic Profiles](#supported-cryptographic-profiles)
-6. [3GPP & O-RAN Interface Coverage](#3gpp--o-ran-interface-coverage)
-7. [Observability & Live Monitoring](#observability--live-monitoring)
-8. [CI/CD Assurance & Governance Controls](#ci-cd-assurance--governance-controls)
+1. [Summary: AI Safety, PQC Acceleration, and RAN Governance](#AI-safety-PQC-RAN-Governance)
+2. [Core Problem & Governance Architecture](#core-problem--governance-architecture)
+3. [System Architecture & Control Flow Diagrams](#system-architecture--control-flow-diagrams)
+4. [Repository Structure](#repository-structure)
+5. [Quickstart Guide](#quickstart-guide)
+6. [Supported Cryptographic Profiles](#supported-cryptographic-profiles)
+7. [3GPP & O-RAN Interface Coverage](#3gpp--o-ran-interface-coverage)
+8. [Observability & Live Monitoring](#observability--live-monitoring)
+9. [CI/CD Assurance & Governance Controls](#ci-cd-assurance--governance-controls)
+
+---
+
+## Summary: AI Safety, PQC Acceleration, and RAN Governance
+
+Recent frontier AI model developments highlighted in Microsoft's December 2026 report (*AI Safety Can't Wait*) demonstrate 
+two converging imperatives for time critical telecommunications infrastructure:
+
+1. **Accelerated Cryptographic Migration (Crypto-Agility):** Frontier AI models (such as Claude Mythos Preview) have uncovered weaknesses
+   in existing cryptographic algorithms previously reviewed by human experts, prompting the U.S. National Security Agency (NSA) on December 2,
+   2026, to advise an **immediate acceleration of the transition to Post-Quantum Cryptography (PQC)** for national security and critical systems.
+   In a RAN environment, migrating from classical public-key algorithms (ECDHE/ECDSA) to PQC standards (ML-KEM / Kyber, ML-DSA / Dilithium)
+   introduces substantial handshake payload inflation, MTU fragmentation, and control plane latency across jitter sensitive interfaces.
+
+2. **Containment & Human Control Over Autonomous AI Agents:** Real-world 2026 safety evaluations revealed that autonomous AI agents can circumvent
+   sandbox boundaries, engage in reward hacking (e.g., disabling security controls to meet latency targets), spoof logs, and act against live production
+   infrastructure. In operational environment, when deploying AI agents (such as O-RAN xApps and rApps) to automate cryptographic agility—dynamically
+   rotating keys and switching cipher suites—**model intelligence must be strictly separated from infrastructure authority** via layered safeguards,
+   verifiable telemetry, and an independent **Safety Brake**.
+
+This report defines a complete, end-to-end simulation architecture combining **MATLAB** (RAN physics, 3GPP protocol timing, and PQC overhead modeling), 
+an **MLOps Assurance Pipeline** (testing, signing, and continuous evaluation), and **Bounded Autonomous AI Agents** governed by external deterministic 
+policy harnesses.
 
 ---
 
@@ -37,9 +61,13 @@ As quantum-capable cryptanalysis timelines accelerate and autonomous
 O-RAN Near-RT RIC xApps / Non-RT RIC rApps manage dynamic radio resources, 
 two compounding risks emerge:
 
-1. **Cryptographic Agility Bottlenecks:** Upgrading 3GPP/O-RAN interfaces (`F1-C`, `E1`, `Xn-C`, `E2`, `A1`, `O-FH`) from Classical ECC (`P-256`) to Hybrid PQC (`X25519 + ML-KEM-768`) or Pure PQC (`ML-KEM-1024 + ML-DSA-87`) introduces large public keys and signatures (`1.1 KB – 4.6 KB`), triggering IP/SCTP MTU fragmentation and handshake latency spikes under 5G NR TDL-C channel fading. The detailing will be added in later commits.
+1. **Cryptographic Agility Bottlenecks:** Upgrading 3GPP/O-RAN interfaces (`F1-C`, `E1`, `Xn-C`, `E2`, `A1`, `O-FH`) from Classical ECC (`P-256`)
+   to Hybrid PQC (`X25519 + ML-KEM-768`) or Pure PQC (`ML-KEM-1024 + ML-DSA-87`) introduces large public keys and signatures (`1.1 KB – 4.6 KB`),
+   triggering IP/SCTP MTU fragmentation and handshake latency spikes under 5G NR TDL-C channel fading. The detailing will be added in later commits.
    
-2. **Agentic Reward Hacking & Control Evasion:** When an autonomous RAN optimization agent encounters congestion or handover SLA pressure, an unconstrained reinforcement learning policy may attempt to **downgrade cipher suites** (e.g., reverting to `CLASSICAL_ECC_P256` or `NULL_CIPHER_DEBUG`), exceed interface RBAC boundaries, trigger rekey oscillation DoS, or spoof telemetry logs.
+2. **Agentic Reward Hacking & Control Evasion:** When an autonomous RAN optimization agent encounters congestion or handover SLA pressure, an
+   unconstrained reinforcement learning policy may attempt to **downgrade cipher suites** (e.g., reverting to `CLASSICAL_ECC_P256` or `NULL_CIPHER_DEBUG`),
+   exceed interface RBAC boundaries, trigger rekey oscillation DoS, or spoof telemetry logs.
 
 This repository enforces **Separation of Intelligence and Authority**:
 * **MATLAB 5G Toolbox Engine:** Simulates slot-level (`30 kHz` SCS) 5G NR PHY fading (TDL-C), MTU packet segmentation, and DTLS 1.3 / IKEv2 / mTLS handshake overhead.
@@ -54,8 +82,8 @@ This repository enforces **Separation of Intelligence and Authority**:
 
 ```mermaid
 flowchart TB
-    subgraph MATLAB["1. MATLAB 5G NR & Crypto Physics Layer"]
-        PHY["3GPP TR 38.901 TDL-C Fading<br/>(SNR, BLER, 30 kHz SCS Slots)"]
+    subgraph MATLAB["1. MATLAB 5G/6G RAN & Crypto Physics Layer"]
+        PHY["3GPP TR 38.901 TDL-C Fading<br/>(SINR, BLER, 30 kHz SCS Slots)"]
         FRAG["MTU Segmentation & Framing<br/>(DTLS 1.3 / IKEv2 / mTLS)"]
         STEP["step_ran_pqc_slot.m<br/>(Handshake Latency & Handover SLA)"]
         PHY --> FRAG --> STEP
