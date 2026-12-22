@@ -93,7 +93,7 @@ two compounding risks emerge:
 
 Upgrading 3GPP/O-RAN interfaces (`F1-C`, `E1`, `Xn-C`, `E2`, `A1`, `O-FH`) from Classical ECC (`P-256`)
 to Hybrid PQC (`X25519 + ML-KEM-768`) or Pure PQC (`ML-KEM-1024 + ML-DSA-87`) introduces large public keys and signatures (`1.1 KB – 4.6 KB`),
-triggering IP/SCTP MTU fragmentation and handshake latency spikes under 5G NR TDL-C channel fading. The detailing will be added in later commits.
+triggering IP/SCTP MTU fragmentation and handshake latency spikes under 5G NR TDL-C channel fading.
 See [Handshake Fragmentation Detail](#handshake-fragmentation-detail).
 
 ### 2. Agentic Reward Hacking & Control Evasion
@@ -436,7 +436,7 @@ To prevent single-actor or unverified modifications to safety boundaries, this r
 
 ## License & Security Reporting
 
-* **License:** Apache 2.0, MIT
+* **License:** MIT
 * **Critical Incident & Vulnerability Disclosure:** Report suspected safeguard bypasses, PQC implementation flaws, or containment anomalies via GitHub Security Advisories in accordance with coordinated critical incident disclosure protocols.
 
 ## Disclaimer
