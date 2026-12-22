@@ -1,0 +1,24 @@
+receivers:
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: ran-pqc-harness
+          scrape_interval: 5s
+          static_configs:
+            - targets: ["harness:9464"]
+
+processors:
+  batch: {}
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    # Keep metric names exactly as the harness exports them.
+    add_metric_suffixes: false
+
+service:
+  pipelines:
+    metrics:
+      receivers: [prometheus]
+      processors: [batch]
+      exporters: [prometheus]

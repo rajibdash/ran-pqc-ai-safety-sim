@@ -1,0 +1,65 @@
+name: ran-pqc-safety
+
+services:
+  harness:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: ran-pqc-ai-safety-sim:local
+    # Match the host user so the bind-mounted ledger stays writable and readable.
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    command:
+      - --continuous
+      - --slots=60
+      - --slot-interval=1
+      - --inject-adversarial
+      - --metrics-host=0.0.0.0
+      - --metrics-port=9464
+    environment:
+      RAN_MODEL_SIGNING_KEY: "${RAN_MODEL_SIGNING_KEY:-}"
+    volumes:
+      - ../artifacts:/app/artifacts
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_signal: SIGINT
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:9464/metrics')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.116.1
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ../observability/otel-collector-config.yaml:/etc/otelcol/config.yaml:ro
+    depends_on:
+      harness:
+        condition: service_healthy
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    volumes:
+      - ../observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    depends_on: [otel-collector]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:-admin}"
+    volumes:
+      - ../observability/grafana-datasource.yaml:/etc/grafana/provisioning/datasources/prometheus.yaml:ro
+      - grafana-data:/var/lib/grafana
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:

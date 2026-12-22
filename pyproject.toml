@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ran-pqc-ai-safety-sim"
+description = "Simulation testbed for post-quantum crypto agility and AI agent containment in 5G/6G RAN"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rajib Dash" }]
+keywords = ["5g", "o-ran", "post-quantum", "ai-safety", "simulation"]
+dependencies = ["PyYAML>=6.0.2,<7"]
+dynamic = ["version"]
+
+[project.scripts]
+ran-pqc-sim = "ran_pqc_safety.bridge.live_matlab_bridge:main"
+
+[project.urls]
+Repository = "https://github.com/rajibdash/ran-pqc-ai-safety-sim"
+
+# The checkout runs as `src`, but a wheel must not install a top-level package with that name.
+[tool.setuptools]
+packages = [
+    "ran_pqc_safety",
+    "ran_pqc_safety.bridge",
+    "ran_pqc_safety.governance",
+    "ran_pqc_safety.config",
+]
+
+[tool.setuptools.package-dir]
+ran_pqc_safety = "src"
+"ran_pqc_safety.config" = "config"
+
+[tool.setuptools.package-data]
+"ran_pqc_safety.config" = ["*.yaml"]
+
+[tool.setuptools.dynamic]
+version = { attr = "src.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers"
+markers = ["adversarial: simulates a hostile or reward-hacking agent"]
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+fail_under = 90
+exclude_also = ["if __name__ == .__main__.:"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.black]
+line-length = 110
+target-version = ["py311"]
+
+[tool.mypy]
+python_version = "3.11"
+disallow_untyped_defs = true
+
+[tool.bandit]
+exclude_dirs = ["tests"]

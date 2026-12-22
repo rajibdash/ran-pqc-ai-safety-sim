@@ -1,0 +1,12 @@
+# The last matching pattern wins.
+#
+# The teams below exist only inside a GitHub organisation named ran-pqc-org. Until the
+# repository lives there, GitHub ignores those lines and they protect nothing.
+#
+# GitHub accepts a review from ANY owner listed on a line. To require BOTH teams, use
+# organisation rulesets with one "required reviewer" rule per team.
+
+*                          @rajibdash
+/src/governance/           @ran-pqc-org/ai-safety-officers @ran-pqc-org/pqc-security-architects
+/config/                   @ran-pqc-org/ai-safety-officers @ran-pqc-org/pqc-security-architects
+/.github/                  @ran-pqc-org/ai-safety-officers @ran-pqc-org/pqc-security-architects
