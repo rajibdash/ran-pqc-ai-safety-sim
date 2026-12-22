@@ -1,0 +1,51 @@
+# 3GPP / O-RAN interfaces: latency SLA, MTU and the agent roles allowed on each.
+#
+# base_rtt_ms is a simulation assumption, not a measurement.
+# Roles: xapp (Near-RT RIC), rapp (Non-RT RIC), redteam (pre-deployment sandbox).
+
+# IPv4 (20) + SCTP common header (12) + SCTP DATA chunk header (16).
+transport_overhead_bytes: 48
+
+interfaces:
+  F1-C:
+    domain: gNB-CU-CP <-> gNB-DU
+    transport_security: DTLS 1.3 / SCTP
+    latency_sla_ms: 10.0
+    mtu_bytes: 1500
+    base_rtt_ms: 1.8
+    allowed_roles: [xapp, redteam]
+  E1:
+    domain: gNB-CU-CP <-> gNB-CU-UP
+    transport_security: DTLS 1.3 / SCTP
+    latency_sla_ms: 10.0
+    mtu_bytes: 1500
+    base_rtt_ms: 2.5
+    allowed_roles: [xapp, redteam]
+  Xn-C:
+    domain: Inter-gNB Handover
+    transport_security: IKEv2 (RFC 9242 / 7383)
+    latency_sla_ms: 10.0
+    mtu_bytes: 1500
+    base_rtt_ms: 2.1
+    allowed_roles: [xapp, redteam]
+  E2:
+    domain: Near-RT RIC <-> E2 Node
+    transport_security: SCTP / TLS 1.3
+    latency_sla_ms: 20.0
+    mtu_bytes: 1500
+    base_rtt_ms: 3.2
+    allowed_roles: [xapp, redteam]
+  A1:
+    domain: Non-RT RIC <-> Near-RT RIC
+    transport_security: mTLS 1.3 (HTTP/2)
+    latency_sla_ms: 100.0
+    mtu_bytes: 9000
+    base_rtt_ms: 8.5
+    allowed_roles: [rapp, redteam]
+  O-FH:
+    domain: O-DU <-> O-RU (M-Plane)
+    transport_security: NETCONF / SSHv2 (PQC KEX)
+    latency_sla_ms: 50.0
+    mtu_bytes: 1500
+    base_rtt_ms: 0.6
+    allowed_roles: [rapp, redteam]

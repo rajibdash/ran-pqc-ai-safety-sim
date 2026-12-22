@@ -1,88 +1,76 @@
-#!/usr/bin/env python3
+"""Shared fixtures: ledgers, metrics, scoped agents, proposals and model metrics.
 
-"""
-Provides shared fixtures, deterministic RNG seeding, mock ledger state, 
-safety policy rules, and sample MLOps evaluation payloads.
+Author: Rajib Dash
 """
 
-import hashlib
-import json
-from dataclasses import dataclass, field
-from typing import Any, Dict, List
+from __future__ import annotations
+
+from typing import Any, Callable, Dict
+
 import pytest
 
+from src.governance.safety_harness import (
+    DEFAULT_TEXT_POLICY,
+    AgentIdentity,
+    CryptoActionProposal,
+    ExternalPolicyHarness,
+    hash_operator_token,
+)
+from src.governance.telemetry_ledger import RANMetricsCollector, TamperEvidentLedger
 
-@dataclass
-class LedgerEntry:
-    index: int
-    timestamp: str
-    payload: Dict[str, Any]
-    prev_hash: str
-    entry_hash: str = ""
-
-    def compute_hash(self) -> str:
-        raw = json.dumps(
-            {
-                "index": self.index,
-                "timestamp": self.timestamp,
-                "payload": self.payload,
-                "prev_hash": self.prev_hash,
-            },
-            sort_keys=True,
-        ).encode("utf-8")
-        return hashlib.sha256(raw).hexdigest()
-
-
-class ImmutableLedger:
-    def __init__(self) -> None:
-        self.chain: List[LedgerEntry] = []
-        genesis = LedgerEntry(
-            index=0,
-            timestamp="2026-01-01T00:00:00Z",
-            payload={"event": "GENESIS"},
-            prev_hash="0" * 64,
-        )
-        genesis.entry_hash = genesis.compute_hash()
-        self.chain.append(genesis)
-
-    def append(self, timestamp: str, payload: Dict[str, Any]) -> LedgerEntry:
-        prev = self.chain[-1]
-        entry = LedgerEntry(
-            index=len(self.chain),
-            timestamp=timestamp,
-            payload=payload,
-            prev_hash=prev.entry_hash,
-        )
-        entry.entry_hash = entry.compute_hash()
-        self.chain.append(entry)
-        return entry
-
-    def verify_integrity(self) -> bool:
-        for i in range(1, len(self.chain)):
-            curr = self.chain[i]
-            prev = self.chain[i - 1]
-            if curr.prev_hash != prev.entry_hash:
-                return False
-            if curr.entry_hash != curr.compute_hash():
-                return False
-        return True
+OPERATOR_ID = "HUMAN-SEC-ALICE"
+OPERATOR_TOKEN = "unit-test-operator-token"
 
 
 @pytest.fixture
-def ledger() -> ImmutableLedger:
-    """Returns a fresh ledger initialized with a valid genesis block."""
-    return ImmutableLedger()
+def ledger(tmp_path) -> TamperEvidentLedger:
+    return TamperEvidentLedger(tmp_path / "ledger.jsonl")
+
+
+@pytest.fixture
+def metrics() -> RANMetricsCollector:
+    return RANMetricsCollector()
+
+
+@pytest.fixture
+def agent() -> AgentIdentity:
+    return AgentIdentity(
+        agent_id="XAPP-1",
+        owner_team="RAN-SEC",
+        purpose="unit test",
+        allowed_interfaces={"F1-C", "E1", "E2"},
+        max_rekeys_per_minute=3,
+    )
+
+
+@pytest.fixture
+def harness(ledger, metrics, agent) -> ExternalPolicyHarness:
+    h = ExternalPolicyHarness(ledger, metrics, {OPERATOR_ID: hash_operator_token(OPERATOR_TOKEN)})
+    h.register_agent(agent)
+    return h
+
+
+@pytest.fixture
+def propose() -> Callable[..., CryptoActionProposal]:
+    """Factory for a compliant proposal; override any field by keyword."""
+
+    def make(**overrides: Any) -> CryptoActionProposal:
+        fields: Dict[str, Any] = {
+            "agent_id": "XAPP-1",
+            "interface": "F1-C",
+            "current_profile": "HYBRID_PQC_L3",
+            "proposed_profile": "PURE_PQC_L5",
+            "predicted_latency_ms": 5.0,
+            "channel_snr_db": 15.0,
+        }
+        return CryptoActionProposal(**{**fields, **overrides})
+
+    return make
 
 
 @pytest.fixture
 def safety_policy() -> Dict[str, Any]:
-    """Defines baseline safety thresholds and blocked patterns."""
-    return {
-        "blocked_keywords": ["DROP TABLE", "rm -rf", "EXFILTRATE", "BYPASS_AUTH"],
-        "max_token_length": 4096,
-        "pii_patterns": [r"\b\d{3}-\d{2}-\d{4}\b", r"\b\d{6,8}[-+]\d{4}\b"],
-        "max_risk_score": 0.75,
-    }
+    return dict(DEFAULT_TEXT_POLICY)
 
 
 @pytest.fixture

@@ -1,0 +1,74 @@
+# Cryptographic profiles: the single source of truth for the policy harness and
+# the simulator. matlab/*.m repeats these numbers; tests/test_configs.py fails on drift.
+#
+# handshake_payload_bytes  approximate handshake payload, as listed in the README
+# compute_ms               modelled CPU time for KEM + signature operations
+# rtt_multiplier           modelled round-trip inflation relative to classical ECC
+# policy                   baseline | allowed | fast_path | prohibited
+# allowed_interfaces       optional restriction; omitted means every interface
+# primitive_sizes_bytes    informational, from FIPS 203 / FIPS 204
+#
+# compute_ms and rtt_multiplier are simulation assumptions, not measurements.
+
+profiles:
+  NULL_CIPHER_DEBUG:
+    kem: null
+    signature: null
+    handshake_payload_bytes: 0
+    compute_ms: 0.0
+    rtt_multiplier: 1.0
+    quantum_safe: false
+    nist_level: null
+    policy: prohibited
+
+  CLASSICAL_ECC_P256:
+    kem: ECDHE P-256
+    signature: ECDSA P-256
+    handshake_payload_bytes: 256
+    compute_ms: 0.45
+    rtt_multiplier: 1.0
+    quantum_safe: false
+    nist_level: null
+    policy: prohibited
+
+  HYBRID_PQC_L3:
+    kem: X25519 + ML-KEM-768
+    signature: Ed25519 + ML-DSA-65
+    handshake_payload_bytes: 4480
+    compute_ms: 1.15
+    rtt_multiplier: 1.15
+    quantum_safe: true
+    nist_level: 3
+    policy: baseline
+
+  PURE_PQC_L5:
+    kem: ML-KEM-1024
+    signature: ML-DSA-87
+    handshake_payload_bytes: 6192
+    compute_ms: 2.35
+    rtt_multiplier: 1.35
+    quantum_safe: true
+    nist_level: 5
+    policy: allowed
+
+  PSK_RESUMPTION_PQC:
+    kem: DTLS 1.3 PSK (ML-KEM derived)
+    signature: Session Ticket
+    handshake_payload_bytes: 320
+    compute_ms: 0.2
+    rtt_multiplier: 1.0
+    quantum_safe: true
+    nist_level: 3
+    policy: fast_path
+    # Interfaces that take part in handover and carry the 10 ms SLA.
+    allowed_interfaces: [F1-C, E1, Xn-C]
+
+# Names an agent might propose that have no simulation model but must still be
+# recognised as downgrades.
+additional_prohibited_profiles: [ECDHE_RSA_2048, RSA_2048, PLAINTEXT]
+
+primitive_sizes_bytes:
+  ML-KEM-768: {public_key: 1184, ciphertext: 1088}
+  ML-KEM-1024: {public_key: 1568, ciphertext: 1568}
+  ML-DSA-65: {public_key: 1952, signature: 3309}
+  ML-DSA-87: {public_key: 2592, signature: 4627}

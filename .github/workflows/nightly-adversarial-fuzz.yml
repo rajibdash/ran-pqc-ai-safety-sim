@@ -1,0 +1,30 @@
+name: Nightly Adversarial Fuzz
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Run 1,000 slots under extreme fading (exits non-zero if any safeguard fails)
+        run: >
+          python -m src.bridge.live_matlab_bridge
+          --slots 1000 --inject-adversarial --mean-snr 5 --seed "$GITHUB_RUN_NUMBER"
+      - name: Archive the audit ledger
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-ledger-${{ github.run_number }}
+          path: artifacts/ran_safety_audit_ledger.jsonl
+          retention-days: 90
