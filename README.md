@@ -63,6 +63,12 @@ policy harnesses.
 > integration into Core RAN infrastructure remain at an early stage. Guessingas a huge migration work and need to assess
 > outage scenario in different RAN services while deploying for operation. Need to think about if latency spike increase
 > in time critical services due to new security module processing.
+>
+> Now, one major concern is the “Harvest Now, Decrypt Later” threat discussion, which involves Cyber criminals collecting
+> encrypted data today and storing it until more powerful quantum computers become available to potentially break the
+> encryption and access sensitive information. So, successfully completion is required Transport Layer Security (TLS)
+> handshakes using post-quantum cryptography. However, the current system also maintained connections with networks still
+> using conventional encryption methods.
 
 ---
 
